@@ -14,7 +14,10 @@ export default function DishCard({ dish, onPress }) {
       accessibilityLabel={name}
     >
       {image ? (
-        <Image source={{ uri: image }} style={styles.image} />
+        <Image
+          source={typeof image === "string" ? { uri: image } : image}
+          style={styles.image}
+        />
       ) : (
         <View style={[styles.image, styles.placeholder]}>
           <Text style={styles.placeholderText}>P</Text>
