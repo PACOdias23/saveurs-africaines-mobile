@@ -14,3 +14,13 @@ export const SPACING = {
   lg: 24,
   xl: 32,
 };
+
+// une ombre douce qui marche sur les deux téléphones :
+// iPhone → shadowColor, shadowOpacity, shadowRadius, shadowOffset ; Android → elevation
+export const SHADOW = {
+  shadowColor: "#000000",
+  shadowOpacity: 0.08,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 4,
+};
