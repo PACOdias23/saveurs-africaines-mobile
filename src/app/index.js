@@ -1,6 +1,6 @@
 // Écran 1 — Accueil (Vanessa) : recommandations, grille des pays, recherche pays + plats
 import { useState, useEffect, useRef } from "react";
-import { FlatList, View, Text, TextInput, Pressable, RefreshControl, Alert, StyleSheet } from "react-native";
+import { FlatList, View, Text, TextInput, Pressable, RefreshControl, StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -91,8 +91,7 @@ export default function HomeScreen() {
       liste.current?.scrollToOffset({ offset: 0, animated: true });
       champ.current?.focus();
     } else if (nom === "favoris") {
-      // pas dans le cahier des charges : à décider avec l'équipe
-      Alert.alert("Favoris", "Bientôt disponible.");
+      router.push("/favorites");
     } else if (nom === "panier") {
       router.push("/cart");
     }

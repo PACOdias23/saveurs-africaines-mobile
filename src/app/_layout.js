@@ -38,6 +38,7 @@ function AppStack() {
         }}
       />
       <Stack.Screen name="dish/[id]" options={{ title: "Fiche d'un plat" }} />
+      <Stack.Screen name="favorites" options={{ title: "Mes favoris" }} />
       {/* sur la page panier, pas besoin du bouton panier en haut */}
       <Stack.Screen name="cart" options={{ title: "Panier", headerRight: () => null }} />
     </Stack>
