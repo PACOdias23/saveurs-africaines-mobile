@@ -22,6 +22,18 @@ export async function getMealsByCountry(country) {
   return data.meals ?? [];
 }
 
+export async function searchMealsByName(name) {
+  const response = await fetch(
+    `${BASE}/search.php?s=${encodeURIComponent(name)}`
+  );
+  if (!response.ok) {
+    throw new Error("Impossible de rechercher les plats.");
+  }
+
+  const data = await response.json();
+  return data.meals ?? [];
+}
+
 export async function getMeal(id) {
   const response = await fetch(
     `${BASE}/lookup.php?i=${encodeURIComponent(id)}`

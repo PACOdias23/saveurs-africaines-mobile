@@ -7,7 +7,6 @@ npm ci
 npm start
 ```
 
-Ne partagez jamais `node_modules`, les fichiers `.env` ou des identifiants dans Git.
 
 ## Organisation du travail
 

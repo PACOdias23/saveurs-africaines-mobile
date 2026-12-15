@@ -55,7 +55,8 @@ export default function CountryScreen() {
   }, [country, label, name]);
 
   useEffect(() => {
-    loadDishes();
+    const timer = setTimeout(loadDishes, 0);
+    return () => clearTimeout(timer);
   }, [loadDishes]);
 
   const openDish = (id) => router.push(`/dish/${id}`);
@@ -130,14 +131,6 @@ export default function CountryScreen() {
                 <Text style={styles.price}>{item.price} €</Text>
               </View>
             </Pressable>
-            <Pressable
-              style={styles.plus}
-              onPress={() => openDish(item.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`Ouvrir la fiche de ${item.name}`}
-            >
-              <Text style={styles.plusText}>+</Text>
-            </Pressable>
           </View>
         )}
       />
@@ -203,13 +196,4 @@ const styles = StyleSheet.create({
   name: { color: COLORS.brown, fontSize: 17, fontWeight: "bold" },
   description: { color: COLORS.lightBrown, fontSize: 13 },
   price: { color: COLORS.terracotta, fontSize: 16, fontWeight: "bold" },
-  plus: {
-    width: 44,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 22,
-    backgroundColor: COLORS.terracotta,
-  },
-  plusText: { color: COLORS.white, fontSize: 24 },
 });

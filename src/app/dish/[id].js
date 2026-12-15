@@ -45,10 +45,17 @@ async function fetchDish(id) {
 export default function DishScreen() {
   const params = useLocalSearchParams();
   const id = typeof params.id === "string" ? params.id : "";
-  const { addToCart } = useCart();
+  const {
+    addToCart,
+    toggleFavorite,
+    isFavorite,
+    favoritesLoaded,
+    favoritesError,
+  } = useCart();
   const [dish, setDish] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [favoriteErrorMessage, setFavoriteErrorMessage] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
 
@@ -121,6 +128,19 @@ export default function DishScreen() {
     }
   };
 
+  const handleToggleFavorite = () => {
+    try {
+      toggleFavorite(dish);
+      setFavoriteErrorMessage("");
+    } catch (error) {
+      setFavoriteErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Impossible de modifier les favoris."
+      );
+    }
+  };
+
   let content;
   if (isLoading) {
     content = (
@@ -175,7 +195,33 @@ export default function DishScreen() {
           <View style={styles.titleRow}>
             <Text style={styles.name}>{dish.name}</Text>
             <Text style={styles.price}>{dish.price} €</Text>
+            <Pressable
+              style={styles.favoriteButton}
+              onPress={handleToggleFavorite}
+              disabled={!favoritesLoaded}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isFavorite(dish.id)
+                  ? `Retirer ${dish.name} des favoris`
+                  : `Ajouter ${dish.name} aux favoris`
+              }
+              accessibilityState={{ selected: isFavorite(dish.id) }}
+            >
+              <Text
+                style={[
+                  styles.favoriteIcon,
+                  isFavorite(dish.id) && styles.favoriteIconSelected,
+                ]}
+              >
+                {isFavorite(dish.id) ? "♥" : "♡"}
+              </Text>
+            </Pressable>
           </View>
+          {!!(favoriteErrorMessage || favoritesError) && (
+            <Text style={styles.favoriteError}>
+              {favoriteErrorMessage || favoritesError}
+            </Text>
+          )}
 
           {!!dish.description && (
             <Text style={styles.description} numberOfLines={3}>
@@ -314,6 +360,17 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   price: { color: COLORS.terracotta, fontSize: 20, fontWeight: "bold" },
+  favoriteButton: {
+    width: 42,
+    height: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 21,
+    backgroundColor: COLORS.cream,
+  },
+  favoriteIcon: { color: COLORS.terracotta, fontSize: 24 },
+  favoriteIconSelected: { color: COLORS.terracotta, fontWeight: "bold" },
+  favoriteError: { color: COLORS.terracotta, fontSize: 13 },
   description: { color: COLORS.lightBrown, fontSize: 14, lineHeight: 20 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
   tag: {

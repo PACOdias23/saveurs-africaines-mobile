@@ -1,10 +1,87 @@
-import { createContext, useContext, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, useContext, useEffect, useState } from "react";
+import { SPECIALITES } from "../data/specialites";
 import { getPrice } from "../utils/price";
 
 const CartContext = createContext(null);
+const FAVORITES_STORAGE_KEY = "saveurs-africaines:favorites";
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+  const [favoritesLoaded, setFavoritesLoaded] = useState(false);
+  const [favoritesError, setFavoritesError] = useState("");
+
+  useEffect(() => {
+    let isActive = true;
+
+    AsyncStorage.getItem(FAVORITES_STORAGE_KEY)
+      .then((storedFavorites) => {
+        if (!storedFavorites) {
+          return;
+        }
+
+        const parsedFavorites = JSON.parse(storedFavorites);
+        if (!Array.isArray(parsedFavorites)) {
+          throw new Error("Les favoris enregistrés sont invalides.");
+        }
+
+        if (isActive) {
+          setFavorites(
+            parsedFavorites.filter(
+              (favorite) =>
+                favorite &&
+                typeof favorite.id === "string" &&
+                typeof favorite.name === "string"
+            ).map((favorite) => {
+              const localDish = SPECIALITES.find(
+                (dish) => String(dish.id) === favorite.id
+              );
+              return localDish
+                ? { ...favorite, image: localDish.image }
+                : favorite;
+            })
+          );
+        }
+      })
+      .catch((error) => {
+        if (isActive) {
+          setFavoritesError(
+            error instanceof Error
+              ? error.message
+              : "Impossible de charger les favoris."
+          );
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setFavoritesLoaded(true);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!favoritesLoaded) {
+      return;
+    }
+
+    AsyncStorage.setItem(
+      FAVORITES_STORAGE_KEY,
+      JSON.stringify(favorites)
+    )
+      .then(() => setFavoritesError(""))
+      .catch((error) => {
+        setFavoritesError(
+          error instanceof Error
+            ? error.message
+            : "Impossible d'enregistrer les favoris."
+        );
+      });
+  }, [favorites, favoritesLoaded]);
 
   const addToCart = (dish, quantity) => {
     if (!dish || typeof dish !== "object") {
@@ -66,6 +143,37 @@ export function CartProvider({ children }) {
   };
 
   const clearCart = () => setItems([]);
+  const toggleFavorite = (dish) => {
+    if (!dish || typeof dish !== "object") {
+      throw new Error("Un plat valide est nécessaire.");
+    }
+
+    const rawId = dish.id ?? dish.idMeal;
+    const name = dish.name ?? dish.strMeal;
+    if (rawId === undefined || rawId === null || !name) {
+      throw new Error("Le plat doit avoir un identifiant et un nom.");
+    }
+
+    const id = String(rawId);
+    const favorite = {
+      id,
+      name,
+      image: dish.image ?? dish.strMealThumb ?? null,
+      price: Number(dish.price ?? getPrice(rawId)),
+      origin: dish.origin ?? dish.strArea ?? "Origine non précisée",
+    };
+    if (!Number.isFinite(favorite.price)) {
+      throw new Error("Le prix du plat est invalide.");
+    }
+
+    setFavorites((currentFavorites) =>
+      currentFavorites.some((item) => item.id === id)
+        ? currentFavorites.filter((item) => item.id !== id)
+        : [...currentFavorites, favorite]
+    );
+  };
+  const isFavorite = (id) =>
+    favorites.some((favorite) => favorite.id === String(id));
   const total = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
@@ -74,7 +182,20 @@ export function CartProvider({ children }) {
 
   return (
     <CartContext.Provider
-      value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, total, count }}
+      value={{
+        items,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        total,
+        count,
+        favorites,
+        favoritesLoaded,
+        favoritesError,
+        toggleFavorite,
+        isFavorite,
+      }}
     >
       {children}
     </CartContext.Provider>
